@@ -58,7 +58,15 @@ if [ -f "$pidfile" ]; then
   kill -- -"$pid" 2>/dev/null || kill "$pid" 2>/dev/null || true
 fi
 
-if command -v pw-play >/dev/null; then
+if command -v cygpath >/dev/null && command -v powershell.exe >/dev/null; then
+  # Windows (Git Bash): no setsid or CLI player, so let Windows Media decode the ADPCM clip
+  winclip="$(cygpath -w "$clip")"
+  winclip="${winclip//\'/\'\'}"
+  ps="Add-Type -AssemblyName PresentationCore; \$m = New-Object System.Windows.Media.MediaPlayer; \$m.Volume = $vol; \$m.Open([uri]'$winclip'); \$i = 0; while (-not \$m.NaturalDuration.HasTimeSpan -and \$i -lt 40) { Start-Sleep -Milliseconds 50; \$i++ }; \$m.Play(); \$ms = 8000; if (\$m.NaturalDuration.HasTimeSpan) { \$ms = [int]\$m.NaturalDuration.TimeSpan.TotalMilliseconds + 300 }; Start-Sleep -Milliseconds \$ms; \$m.Close()"
+  powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -Command "$ps" </dev/null >/dev/null 2>&1 &
+  echo $! >"$pidfile"
+  exit 0
+elif command -v pw-play >/dev/null; then
   cmd=(pw-play --volume "$vol" "$clip")
 elif command -v paplay >/dev/null; then
   cmd=(paplay "$clip")

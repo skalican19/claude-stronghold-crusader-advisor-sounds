@@ -85,6 +85,8 @@ Restart Claude Code after installing, because plugin hooks only load when a sess
 
 You need one of these audio players: `pw-play` (PipeWire), `paplay` (PulseAudio), `afplay` (macOS) or `ffplay` (FFmpeg). The script uses the first one it finds, in that order. Plain `aplay` won't work, because the clips are the game's original IMA ADPCM files and `aplay` can't decode them.
 
+On Windows nothing extra is needed: when hooks run in Git Bash, the script plays clips through the built-in Windows Media player via PowerShell.
+
 ## Settings
 
 Set these as environment variables, or under `env` in `~/.claude/settings.json`:
